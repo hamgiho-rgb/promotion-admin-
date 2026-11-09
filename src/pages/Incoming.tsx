@@ -689,7 +689,48 @@ export default function IncomingPage() {
              {monthQty.toLocaleString()}장 · {monthCartons} 박스
            </span>
          </div>
-         <table className="w-full text-[13px]">
+         {/* 모바일 카드 */}
+         <div className="sm:hidden divide-y divide-zinc-100">
+           {monthList.map(i => {
+             const stats = statsMap.get(i.id)
+             const dates = stats?.deliveryDates || []
+             return (
+               <div key={i.id} className={`p-3 active:bg-zinc-50 ${bulk.has(i.id) ? 'bg-zinc-50' : ''}`}>
+                 <div className="flex items-start gap-2">
+                   <Checkbox checked={bulk.has(i.id)} onChange={() => bulk.toggle(i.id)} ariaLabel={`${i.period || '입고'} 선택`} />
+                   <div className="flex-1 min-w-0" onClick={() => { setEditing(i); setDrawerOpen(true) }}>
+                     <div className="flex items-center justify-between gap-2">
+                       <div className="font-semibold text-zinc-900 truncate text-[14px]">{vendorName(i.vendor_id)}</div>
+                       <div className="text-right">
+                         <div className="font-bold tabular-nums text-[14px]">{stats ? `${stats.totalQuantity.toLocaleString()}장` : '—'}</div>
+                         <div className="text-[10px] text-zinc-500">{stats?.cartons || 0}박스 · {stats?.productCount || 0}품</div>
+                       </div>
+                     </div>
+                     <div className="flex items-center gap-1 flex-wrap mt-1">
+                       {i.brand && <Badge color="zinc">{i.brand}</Badge>}
+                       {issuedMap.has(i.id) && <Badge color="violet">📄 발행됨</Badge>}
+                       {dates.slice(0, 4).map(d => (
+                         <span key={d} className="inline-block text-[10px] px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-100 tabular-nums">
+                           {d.slice(5).replace('-', '/')}
+                         </span>
+                       ))}
+                       {dates.length > 4 && <span className="text-[10px] text-zinc-400">+{dates.length - 4}</span>}
+                     </div>
+                   </div>
+                 </div>
+                 <div className="grid grid-cols-5 gap-1 mt-2 ml-7">
+                   <button onClick={() => exportOneIncoming(i)} className="py-1.5 rounded bg-zinc-100 active:bg-zinc-200 text-[11px]">엑셀</button>
+                   <button onClick={() => navigate(`/incoming/${i.id}/print`)} className="py-1.5 rounded bg-zinc-100 active:bg-zinc-200 text-[11px]">출력</button>
+                   <button onClick={() => convertToInvoice(i)} className="col-span-2 py-1.5 rounded bg-violet-50 text-violet-700 active:bg-violet-100 text-[11px] font-medium">📄 {issuedMap.has(i.id) ? '추가 발행' : '계산서 발행'}</button>
+                   <button onClick={() => handleDelete(i)} className="py-1.5 rounded bg-rose-50 text-rose-700 active:bg-rose-100 text-[11px]">삭제</button>
+                 </div>
+               </div>
+             )
+           })}
+         </div>
+
+         {/* 데스크톱 테이블 */}
+         <table className="hidden sm:table w-full text-[13px]">
            <thead>
              <tr className="text-left text-[11px] font-semibold uppercase text-zinc-500">
                <th className="pl-4 pr-2 py-2.5 w-10"></th>

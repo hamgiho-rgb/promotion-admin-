@@ -182,8 +182,8 @@ export default function IncomingPrint() {
         }
       `}</style>
       {/* 인쇄 시 숨김 — 액션바 + 컬럼 너비 조절 패널 */}
-      <div className="max-w-[1100px] mx-auto mb-4 px-4 print:hidden">
-        <div className="flex items-center justify-between mb-2">
+      <div className="max-w-[1100px] mx-auto mb-4 px-3 sm:px-4 print:hidden">
+        <div className="flex items-center justify-between mb-2 flex-wrap gap-2">
           <button onClick={() => navigate('/incoming')} className="text-[13px] text-zinc-600 hover:text-zinc-900 flex items-center gap-1">
             ← 목록으로
           </button>
@@ -241,7 +241,7 @@ export default function IncomingPrint() {
         )}
       </div>
 
-      <div className="max-w-[900px] mx-auto bg-white p-10 shadow-sm print:shadow-none print:p-0 print:max-w-none">
+      <div className="max-w-[900px] mx-auto bg-white p-4 sm:p-10 shadow-sm print:shadow-none print:p-0 print:max-w-none overflow-x-auto">
         {/* 제목 */}
         <h1 className="text-center text-[28px] font-bold tracking-[0.3em] mb-6">입 고 내 역 서</h1>
 

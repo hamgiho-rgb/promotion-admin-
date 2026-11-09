@@ -212,6 +212,44 @@ export function Checkbox({ checked, indeterminate = false, onChange, ariaLabel, 
   )
 }
 
+/* ───── 가로 스크롤 테이블 래퍼 — 모바일서 "← 스와이프 →" 힌트 + 좌/우 그라디언트 ───── */
+export function ScrollTable({ children, className = '' }: { children: ReactNode; className?: string }) {
+  const scrollRef = useRef<HTMLDivElement>(null)
+  const [canScrollLeft, setCanScrollLeft] = useState(false)
+  const [canScrollRight, setCanScrollRight] = useState(false)
+  useEffect(() => {
+    const el = scrollRef.current
+    if (!el) return
+    const update = () => {
+      setCanScrollLeft(el.scrollLeft > 2)
+      setCanScrollRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 2)
+    }
+    update()
+    el.addEventListener('scroll', update, { passive: true })
+    const ro = new ResizeObserver(update)
+    ro.observe(el)
+    return () => { el.removeEventListener('scroll', update); ro.disconnect() }
+  }, [children])
+  return (
+    <div className={`relative ${className}`}>
+      <div ref={scrollRef} className="overflow-x-auto overscroll-x-contain">
+        {children}
+      </div>
+      {canScrollLeft && (
+        <div className="pointer-events-none absolute inset-y-0 left-0 w-8 bg-gradient-to-r from-white to-transparent sm:hidden" />
+      )}
+      {canScrollRight && (
+        <>
+          <div className="pointer-events-none absolute inset-y-0 right-0 w-8 bg-gradient-to-l from-white to-transparent sm:hidden" />
+          <div className="pointer-events-none absolute bottom-1 right-2 px-1.5 py-0.5 rounded-full bg-zinc-900/70 text-white text-[10px] font-medium sm:hidden">
+            ← 스와이프
+          </div>
+        </>
+      )}
+    </div>
+  )
+}
+
 /* ───── 다중선택 액션바 (상단 sticky) ───── */
 export function BulkBar({ count, onClear, onDelete, label = '항목', extraActions }: {
   count: number

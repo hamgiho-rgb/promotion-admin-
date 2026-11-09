@@ -439,7 +439,49 @@ export default function InvoicesPage() {
  ₩{monthTotal.toLocaleString()}
  </span>
  </div>
- <table className="w-full text-[13px]">
+ {/* 모바일 카드 */}
+ <div className="sm:hidden divide-y divide-zinc-100">
+   {monthList.map(i => {
+     const issued = new Date(i.issue_date).getTime()
+     const days = Math.floor((Date.now() - issued) / (24*60*60*1000))
+     return (
+       <div key={i.id} className={`p-3 active:bg-zinc-50 ${bulk.has(i.id) ? 'bg-zinc-50' : ''}`}>
+         <div className="flex items-start gap-2">
+           <Checkbox checked={bulk.has(i.id)} onChange={() => bulk.toggle(i.id)} ariaLabel={`${i.issue_date} 선택`} />
+           <div className="flex-1 min-w-0" onClick={() => { setEditing(i); setDrawerOpen(true) }}>
+             <div className="flex items-center justify-between gap-2">
+               <div className="font-semibold text-zinc-900 truncate text-[14px]">{vendorName(i.vendor_id)}</div>
+               <div className="font-bold tabular-nums text-[14px]">₩{Number(i.total).toLocaleString()}</div>
+             </div>
+             <div className="flex items-center gap-1.5 flex-wrap mt-1">
+               <span className="text-[11px] text-zinc-500 tabular-nums">{i.issue_date}</span>
+               {i.quotation_id && <Badge color="violet">견적서</Badge>}
+               {i.paid_at
+                 ? <Badge color="green">💵 입금완료</Badge>
+                 : days >= 30 ? <Badge color="rose">⚠ 미수 {days}일</Badge>
+                 : days >= 14 ? <Badge color="amber">미수 {days}일</Badge>
+                 : <Badge color="zinc">미수 {days}일</Badge>}
+             </div>
+             {Number(i.deposit_amount || 0) > 0 && (
+               <div className="text-[11px] text-amber-700 mt-1">
+                 선납 −₩{Number(i.deposit_amount).toLocaleString()} · 잔금 ₩{(Number(i.total) - Number(i.deposit_amount || 0)).toLocaleString()}
+               </div>
+             )}
+           </div>
+         </div>
+         <div className="flex gap-1 mt-2 ml-7">
+           <button onClick={() => navigate(`/invoices/${i.id}/print`)} className="flex-1 py-1.5 rounded bg-zinc-100 active:bg-zinc-200 text-[12px]">🖨️ 출력</button>
+           <button onClick={() => exportOne(i)} className="flex-1 py-1.5 rounded bg-zinc-100 active:bg-zinc-200 text-[12px]">📥 엑셀</button>
+           <button onClick={() => { setEditing(i); setDrawerOpen(true) }} className="flex-1 py-1.5 rounded bg-blue-50 text-blue-700 active:bg-blue-100 text-[12px]">수정</button>
+           <button onClick={() => handleDelete(i)} className="w-10 py-1.5 rounded bg-rose-50 text-rose-700 active:bg-rose-100 text-[12px]">삭제</button>
+         </div>
+       </div>
+     )
+   })}
+ </div>
+
+ {/* 데스크톱 테이블 */}
+ <table className="hidden sm:table w-full text-[13px]">
  <thead>
  <tr className="text-left text-[11px] font-semibold uppercase text-zinc-500">
  <th className="pl-4 pr-2 py-2.5 w-10">

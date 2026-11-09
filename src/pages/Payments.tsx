@@ -202,10 +202,10 @@ export default function Payments() {
       <div className="bg-emerald-50/50 border-2 border-emerald-200 rounded-2xl p-3 mb-4">
         <div className="flex items-center gap-2 mb-2">
           <span className="text-[13px] font-bold text-emerald-900">⚡ 빠른 입금 등록</span>
-          <span className="text-[11px] text-emerald-700">거래처 → 금액 → Enter</span>
+          <span className="hidden sm:inline text-[11px] text-emerald-700">거래처 → 금액 → Enter</span>
         </div>
-        <div className="flex items-end gap-2 flex-wrap">
-          <div className="w-56">
+        <div className="grid grid-cols-2 sm:grid-cols-6 gap-2">
+          <div className="col-span-2 sm:col-span-2">
             <label className="text-[10px] text-emerald-800 font-semibold">거래처</label>
             <VendorSearchSelect
               value={quickVendor}
@@ -215,11 +215,11 @@ export default function Payments() {
               placeholder="🔍 선택"
             />
           </div>
-          <div className="w-32">
+          <div className="col-span-1">
             <label className="text-[10px] text-emerald-800 font-semibold">입금일</label>
             <Input type="date" value={quickDate} onChange={e => setQuickDate(e.target.value)} />
           </div>
-          <div className="w-36">
+          <div className="col-span-1">
             <label className="text-[10px] text-emerald-800 font-semibold">금액 (₩)</label>
             <Input
               type="text"
@@ -234,12 +234,12 @@ export default function Payments() {
               className="text-right tabular-nums font-semibold"
             />
           </div>
-          <div className="w-44">
-            <label className="text-[10px] text-emerald-800 font-semibold">연결 계산서 (선택)</label>
+          <div className="col-span-2 sm:col-span-1">
+            <label className="text-[10px] text-emerald-800 font-semibold">계산서 (선택)</label>
             <select
               value={quickInvoiceId}
               onChange={e => setQuickInvoiceId(e.target.value)}
-              className="w-full px-2 py-2 rounded-md border border-zinc-300 text-[12px] bg-white"
+              className="w-full px-2 py-2.5 sm:py-2 rounded-md border border-zinc-300 text-[16px] sm:text-[12px] bg-white"
               disabled={!quickVendor}
             >
               <option value="">없음 (일반 입금)</option>
@@ -248,15 +248,21 @@ export default function Payments() {
               ))}
             </select>
           </div>
-          <div className="flex-1 min-w-[160px]">
+          <div className="col-span-2 sm:col-span-1">
             <label className="text-[10px] text-emerald-800 font-semibold">메모 (선택)</label>
             <Input value={quickMemo} onChange={e => setQuickMemo(e.target.value)}
               onKeyDown={e => { if (e.key === 'Enter') quickSave() }}
               placeholder="예: 10월 입금" />
           </div>
-          <Button onClick={quickSave} disabled={quickSaving || !quickVendor || !quickAmount}>
-            {quickSaving ? '저장 중…' : '💾 입금 등록'}
-          </Button>
+          <div className="col-span-2 sm:col-span-6 sm:flex sm:justify-end">
+            <Button
+              onClick={quickSave}
+              disabled={quickSaving || !quickVendor || !quickAmount}
+              className="w-full sm:w-auto"
+            >
+              {quickSaving ? '저장 중…' : '💾 입금 등록'}
+            </Button>
+          </div>
         </div>
       </div>
 
@@ -359,8 +365,8 @@ export default function Payments() {
 
       {/* 필터 + 리스트 */}
       <div className="bg-white border border-zinc-200 rounded-2xl overflow-hidden">
-        <div className="p-3 border-b border-zinc-100 flex items-center gap-3 flex-wrap">
-          <div className="w-56">
+        <div className="p-3 border-b border-zinc-100 grid grid-cols-2 sm:flex sm:items-center gap-2 sm:gap-3 sm:flex-wrap">
+          <div className="col-span-2 sm:w-56">
             <VendorSearchSelect
               value={vendorFilter}
               vendors={vendors}
@@ -369,20 +375,20 @@ export default function Payments() {
               placeholder="🔍 거래처 검색"
             />
           </div>
-          <div className="w-36">
+          <div className="col-span-1 sm:w-36">
             <select
               value={monthFilter}
               onChange={e => setMonthFilter(e.target.value)}
-              className="w-full px-3 py-2 rounded-md border border-zinc-300 text-[13px] bg-white"
+              className="w-full px-3 py-2.5 sm:py-2 rounded-md border border-zinc-300 text-[16px] sm:text-[13px] bg-white"
             >
               <option value="all">전체 기간</option>
               {allMonths.map(m => <option key={m} value={m}>{m}</option>)}
             </select>
           </div>
-          <div className="flex-1 min-w-[200px] max-w-md">
-            <Input value={search} onChange={e => setSearch(e.target.value)} placeholder="🔍 거래처명 / 메모 검색" />
+          <div className="col-span-1 sm:flex-1 sm:min-w-[200px] sm:max-w-md">
+            <Input value={search} onChange={e => setSearch(e.target.value)} placeholder="🔍 검색" />
           </div>
-          <span className="text-[12px] text-zinc-500 ml-auto">
+          <span className="col-span-2 text-[12px] text-zinc-600 sm:ml-auto text-right">
             {filtered.length}건 · <span className="font-semibold text-emerald-700 tabular-nums">₩{totalFiltered.toLocaleString()}</span>
           </span>
         </div>
@@ -393,55 +399,90 @@ export default function Payments() {
           <Empty icon="💰" title={payments.length === 0 ? '등록된 입금 내역이 없어요' : '검색 결과가 없습니다'}
             description={payments.length === 0 ? '＋ 새 입금 등록 버튼으로 시작하세요.' : '필터를 조정해보세요.'} />
         ) : (
-          <table className="w-full text-[13px]">
-            <thead>
-              <tr className="text-left text-[11px] font-semibold uppercase text-zinc-500 border-b border-zinc-100">
-                <th className="px-4 py-2.5 w-28">입금일</th>
-                <th className="px-4 py-2.5">거래처</th>
-                <th className="px-4 py-2.5">메모</th>
-                <th className="px-4 py-2.5">연결 계산서</th>
-                <th className="px-4 py-2.5 text-right w-32">금액</th>
-                <th className="px-4 py-2.5 text-right w-20">관리</th>
-              </tr>
-            </thead>
-            <tbody>
+          <>
+            {/* 데스크톱 테이블 */}
+            <table className="hidden sm:table w-full text-[13px]">
+              <thead>
+                <tr className="text-left text-[11px] font-semibold uppercase text-zinc-500 border-b border-zinc-100">
+                  <th className="px-4 py-2.5 w-28">입금일</th>
+                  <th className="px-4 py-2.5">거래처</th>
+                  <th className="px-4 py-2.5">메모</th>
+                  <th className="px-4 py-2.5">연결 계산서</th>
+                  <th className="px-4 py-2.5 text-right w-32">금액</th>
+                  <th className="px-4 py-2.5 text-right w-20">관리</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.map(p => {
+                  const inv = invoices.find(i => i.id === p.invoice_id)
+                  return (
+                    <tr key={p.id} className="border-t border-zinc-100 hover:bg-zinc-50/50">
+                      <td className="px-4 py-2 tabular-nums text-zinc-700">{p.paid_date}</td>
+                      <td className="px-4 py-2 font-medium text-zinc-900">{vendorName(p.vendor_id)}</td>
+                      <td className="px-4 py-2 text-zinc-600 text-[12px]">{p.memo || '—'}</td>
+                      <td className="px-4 py-2 text-[11px] text-zinc-500">
+                        {inv ? (
+                          <button onClick={() => navigate(`/invoices?edit=${inv.id}`)} className="hover:underline text-blue-600" title="이 계산서 편집으로 이동">
+                            {inv.issue_date} · ₩{Number(inv.total).toLocaleString()}
+                          </button>
+                        ) : <Badge color="zinc">일반 입금</Badge>}
+                      </td>
+                      <td className="px-4 py-2 text-right tabular-nums font-semibold text-emerald-700">₩{Number(p.amount).toLocaleString()}</td>
+                      <td className="px-4 py-2 text-right">
+                        <button onClick={() => openEdit(p)} className="text-blue-500 hover:text-blue-700 px-1" title="수정">✎</button>
+                        <button onClick={() => handleDelete(p.id)} className="text-rose-500 hover:text-rose-700 text-[16px] px-1" title="삭제">×</button>
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+              <tfoot>
+                <tr className="bg-zinc-900 text-white">
+                  <td colSpan={4} className="px-4 py-3 font-semibold">합 계</td>
+                  <td className="px-4 py-3 text-right tabular-nums font-bold">₩{totalFiltered.toLocaleString()}</td>
+                  <td></td>
+                </tr>
+              </tfoot>
+            </table>
+
+            {/* 모바일 카드 */}
+            <div className="sm:hidden divide-y divide-zinc-100">
               {filtered.map(p => {
                 const inv = invoices.find(i => i.id === p.invoice_id)
                 return (
-                  <tr key={p.id} className="border-t border-zinc-100 hover:bg-zinc-50/50">
-                    <td className="px-4 py-2 tabular-nums text-zinc-700">{p.paid_date}</td>
-                    <td className="px-4 py-2 font-medium text-zinc-900">{vendorName(p.vendor_id)}</td>
-                    <td className="px-4 py-2 text-zinc-600 text-[12px]">{p.memo || '—'}</td>
-                    <td className="px-4 py-2 text-[11px] text-zinc-500">
-                      {inv ? (
-                        <button
-                          onClick={() => navigate(`/invoices?edit=${inv.id}`)}
-                          className="hover:underline text-blue-600"
-                          title="이 계산서 편집으로 이동"
-                        >
-                          {inv.issue_date} · ₩{Number(inv.total).toLocaleString()}
-                        </button>
-                      ) : <Badge color="zinc">일반 입금</Badge>}
-                    </td>
-                    <td className="px-4 py-2 text-right tabular-nums font-semibold text-emerald-700">
-                      ₩{Number(p.amount).toLocaleString()}
-                    </td>
-                    <td className="px-4 py-2 text-right">
-                      <button onClick={() => openEdit(p)} className="text-blue-500 hover:text-blue-700 px-1" title="수정">✎</button>
-                      <button onClick={() => handleDelete(p.id)} className="text-rose-500 hover:text-rose-700 text-[16px] px-1" title="삭제">×</button>
-                    </td>
-                  </tr>
+                  <div key={p.id} className="p-3 active:bg-zinc-50">
+                    <div className="flex items-start justify-between gap-2 mb-1">
+                      <div className="min-w-0">
+                        <div className="text-[14px] font-semibold text-zinc-900 truncate">{vendorName(p.vendor_id)}</div>
+                        <div className="text-[11px] text-zinc-500 tabular-nums">{p.paid_date}</div>
+                      </div>
+                      <div className="text-right flex-shrink-0">
+                        <div className="text-[15px] font-bold text-emerald-700 tabular-nums">₩{Number(p.amount).toLocaleString()}</div>
+                      </div>
+                    </div>
+                    {p.memo && <div className="text-[12px] text-zinc-600 mb-1">{p.memo}</div>}
+                    <div className="flex items-center justify-between gap-2 mt-1">
+                      <div className="text-[11px] min-w-0 truncate">
+                        {inv ? (
+                          <button onClick={() => navigate(`/invoices?edit=${inv.id}`)} className="text-blue-600 hover:underline">
+                            🧾 {inv.issue_date} · ₩{Number(inv.total).toLocaleString()}
+                          </button>
+                        ) : <Badge color="zinc">일반 입금</Badge>}
+                      </div>
+                      <div className="flex gap-1 flex-shrink-0">
+                        <button onClick={() => openEdit(p)} className="w-8 h-8 rounded-md bg-blue-50 text-blue-600 active:bg-blue-100" title="수정">✎</button>
+                        <button onClick={() => handleDelete(p.id)} className="w-8 h-8 rounded-md bg-rose-50 text-rose-600 text-[16px] active:bg-rose-100" title="삭제">×</button>
+                      </div>
+                    </div>
+                  </div>
                 )
               })}
-            </tbody>
-            <tfoot>
-              <tr className="bg-zinc-900 text-white">
-                <td colSpan={4} className="px-4 py-3 font-semibold">합 계</td>
-                <td className="px-4 py-3 text-right tabular-nums font-bold">₩{totalFiltered.toLocaleString()}</td>
-                <td></td>
-              </tr>
-            </tfoot>
-          </table>
+              <div className="p-3 bg-zinc-900 text-white flex items-center justify-between">
+                <span className="text-[13px] font-semibold">합 계</span>
+                <span className="text-[14px] font-bold tabular-nums">₩{totalFiltered.toLocaleString()}</span>
+              </div>
+            </div>
+          </>
         )}
       </div>
 

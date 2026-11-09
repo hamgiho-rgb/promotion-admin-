@@ -585,7 +585,7 @@ export default function CostBreakdown() {
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
           {/* 좌측 상품 목록 */}
-          <aside className="lg:col-span-3 bg-white border border-zinc-200 rounded-2xl overflow-hidden flex flex-col" style={{ maxHeight: 'calc(100vh - 200px)' }}>
+          <aside className="lg:col-span-3 bg-white border border-zinc-200 rounded-2xl overflow-hidden flex flex-col max-h-[45vh] lg:!max-h-[calc(100vh-200px)]">
             <div className="p-3 border-b border-zinc-100">
               <div className="flex items-center gap-2 mb-2">
                 <button
@@ -818,7 +818,7 @@ export default function CostBreakdown() {
                       <p className="text-[11px] text-zinc-500">{selectedProduct.code} {selectedProduct.color ? `· ${selectedProduct.color}` : ''}</p>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 flex-wrap w-full sm:w-auto overflow-x-auto">
                     <button
                       onClick={() => {
                         // 활성 input 강제 blur → 자동 저장 트리거
@@ -866,7 +866,7 @@ export default function CostBreakdown() {
                 </div>
 
                 {/* 요약 카드 */}
-                <div className="grid grid-cols-3 gap-3 mb-4">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
                   <SummaryCard label="판매가" value={`₩${(selectedProduct.selling_price || 0).toLocaleString()}`} hint="상품에서 수정" />
                   <SummaryCard label="생산원가" value={`₩${productionCost.toLocaleString()}`} hint={`재료 ${items.length}건`} />
                   <SummaryCard

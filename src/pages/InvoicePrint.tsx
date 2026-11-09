@@ -52,7 +52,7 @@ export default function InvoicePrint() {
   return (
     <div className="bg-zinc-100 min-h-screen py-8 print:bg-white print:py-0">
       {/* 상단 액션 바 (인쇄 시 숨김) */}
-      <div className="max-w-[800px] mx-auto mb-4 flex items-center justify-between print:hidden">
+      <div className="max-w-[800px] mx-auto mb-4 px-3 sm:px-0 flex items-center justify-between flex-wrap gap-2 print:hidden">
         <button onClick={() => navigate('/invoices')} className="text-[13px] text-zinc-600 hover:text-zinc-900 flex items-center gap-1">
           ← 목록으로
         </button>
@@ -83,8 +83,8 @@ export default function InvoicePrint() {
       </div>
 
       {/* 인쇄 영역 */}
-      <div className="max-w-[800px] mx-auto bg-white shadow-sm print:shadow-none">
-        <div className="p-10 print:p-8 print-page" style={{ fontFamily: "'Pretendard','맑은 고딕',sans-serif" }}>
+      <div className="max-w-[800px] mx-auto bg-white shadow-sm print:shadow-none overflow-x-auto">
+        <div className="p-4 sm:p-10 print:p-8 print-page min-w-[700px] sm:min-w-0" style={{ fontFamily: "'Pretendard','맑은 고딕',sans-serif" }}>
           {/* 제목 */}
           <h1 className="text-center text-2xl font-bold tracking-wider mb-1">영 수 증</h1>
           <p className="text-center text-[12px] text-zinc-500 mb-8">(공급받는자용)</p>
